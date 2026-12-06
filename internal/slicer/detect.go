@@ -113,6 +113,17 @@ type Platform struct {
 	Processes   ProcessLister
 	FS          FileSystem
 	Getenv      func(string) string
+
+	// Locate, when set, replaces the Program Files search for an install
+	// when no registry entry names one (Linux: AppImages in the usual folders).
+	Locate func(p Platform, getenv func(string) string) []candidate
+	// Unpack, when set, gives the folder that holds an install's resources
+	// for its program (Linux: an AppImage's resources unpacked into a cache).
+	// A candidate whose Unpack fails is dropped with the reason.
+	Unpack func(exe string) (dir string, err error)
+	// AppDataRoot, when set, replaces %APPDATA% as the folder that holds
+	// Creality\Creality Print\<version> (Linux: $XDG_CONFIG_HOME or ~/.config).
+	AppDataRoot func(getenv func(string) string) string
 }
 
 // OSPlatform is the real machine.
@@ -190,8 +201,25 @@ func Detect(ctx context.Context, opts Options) (Install, error) {
 			cands = fallbackCandidates(p, getenv)
 		}
 	}
+	if p.Unpack != nil {
+		var kept []candidate
+		var why string
+		for _, c := range cands {
+			dir, err := p.Unpack(c.exe)
+			if err != nil {
+				why = fmt.Sprintf("Creality Print at %q could not be read: %v", c.exe, err)
+				continue
+			}
+			c.dir = dir
+			kept = append(kept, c)
+		}
+		if len(kept) == 0 && why != "" {
+			return Install{ReasonCode: ReasonNotInstalled, Reason: why}, nil
+		}
+		cands = kept
+	}
 	if len(cands) == 0 {
-		return Install{ReasonCode: ReasonNotInstalled, Reason: "Creality Print was not found; install it or set CREALITY_SLICER_MCP_CMD to the path of CrealityPrint.exe"}, nil
+		return Install{ReasonCode: ReasonNotInstalled, Reason: "Creality Print was not found; install it or set CREALITY_SLICER_MCP_CMD to the path of CrealityPrint.exe (on Linux, of the Creality Print AppImage)"}, nil
 	}
 	for i := range cands {
 		cands[i].resolveVersion(p)
@@ -218,8 +246,12 @@ func Detect(ctx context.Context, opts Options) (Install, error) {
 		in.Others = append(in.Others, c.dir)
 	}
 	major, minor := versionParts(in.Version)
-	if major >= 0 && getenv("APPDATA") != "" {
-		dataDir := filepath.Join(getenv("APPDATA"), "Creality", "Creality Print", appDataVersion(major, minor))
+	appData := getenv("APPDATA")
+	if p.AppDataRoot != nil {
+		appData = p.AppDataRoot(getenv)
+	}
+	if major >= 0 && appData != "" {
+		dataDir := filepath.Join(appData, "Creality", "Creality Print", appDataVersion(major, minor))
 		if p.FS.IsDir(dataDir) {
 			in.DataDir = dataDir
 		}
@@ -338,6 +370,9 @@ func registryCandidates(entries []UninstallEntry, p Platform) []candidate {
 
 // fallbackCandidates looks for "<Program Files>\Creality\Creality Print <maj.min>".
 func fallbackCandidates(p Platform, getenv func(string) string) []candidate {
+	if p.Locate != nil {
+		return p.Locate(p, getenv)
+	}
 	roots := []string{}
 	for _, env := range []string{"ProgramFiles", "ProgramW6432"} {
 		if v := getenv(env); v != "" {

@@ -120,7 +120,7 @@ func (b *realBackend) Status(ctx context.Context, refresh bool) (appui.Status, e
 		if reason == "" {
 			reason = "Creality Print was not found"
 		}
-		st.Problems = append(st.Problems, fmt.Sprintf("%s. Presets, setting descriptions and slicing need it. If it is installed in an unusual place, set %s to the full path of CrealityPrint.exe.", strings.TrimRight(reason, "."), domain.EnvCmd))
+		st.Problems = append(st.Problems, fmt.Sprintf("%s. Presets, setting descriptions and slicing need it. If it is installed in an unusual place, set %s to the full path of CrealityPrint.exe (on Linux, of the Creality Print AppImage).", strings.TrimRight(reason, "."), domain.EnvCmd))
 	case !in.Supported:
 		reason := in.Reason
 		if reason == "" {

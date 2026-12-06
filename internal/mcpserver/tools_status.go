@@ -75,7 +75,7 @@ func statusBody(in slicer.Install, f statusFront, textsNote string, drift []stri
 			reason = "Creality Print was not found"
 		}
 		fmt.Fprintf(&b, "Creality Print is not available: %s.\n\n", reason)
-		fmt.Fprintf(&b, "Settings, presets and guides need an installed Creality Print (presets and setting descriptions come from it); the setting names still work. Slicing needs it too. If it is installed in an unusual place, set %s to the full path of CrealityPrint.exe in the client's config for this server.\n\n", domain.EnvCmd)
+		fmt.Fprintf(&b, "Settings, presets and guides need an installed Creality Print (presets and setting descriptions come from it); the setting names still work. Slicing needs it too. If it is installed in an unusual place, set %s to the full path of CrealityPrint.exe (on Linux, of the Creality Print AppImage) in the client's config for this server.\n\n", domain.EnvCmd)
 		b.WriteString("Next: get_guide with {\"topic\": \"start\"} to read the workflow, or search_settings to look up a setting.")
 	case !in.Supported:
 		fmt.Fprintf(&b, "Creality Print %s (build %s) is installed but not supported: %s.\n\n", in.Version, in.Build, orDefault(in.Reason, "only versions 7.2 and 7.3 are supported"))

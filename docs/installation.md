@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Windows with Creality Print 7.2.x or 7.3.x installed (7.3 preferred; it needs nothing extra from you) on the computer that runs the server. Slicing needs it; on macOS and Linux the server installs and answers, but reports that it cannot slice. Other Creality Print versions are reported as unsupported and slicing is disabled (settings, presets and guides still work).
+- Windows with Creality Print 7.2.x or 7.3.x installed (7.3 preferred; it needs nothing extra from you), or Linux with the Creality Print 7.3 AppImage, on the computer that runs the server. Slicing needs it; on macOS the server installs and answers, but reports that it cannot slice. On Linux the AppImage is found in `~/AppImages`, `~/Applications`, `~/.local/bin`, `~/Downloads` or `/opt` (a file name with `creality` and `print` in it), or set `CREALITY_SLICER_MCP_CMD` to its path; the presets and setting descriptions are unpacked from it once into the cache. Other Creality Print versions are reported as unsupported and slicing is disabled (settings, presets and guides still work).
 - An AI client that speaks MCP: Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Zed, Codex CLI, Gemini CLI and others the wizard detects.
 - Nothing else. `creality-slicer-mcp` is a single binary; it needs no Python, uv or pip.
 
